@@ -1,0 +1,11 @@
+[flake8]
+exclude =
+    .git,
+    .venv,
+    dist,
+    build,
+    __pycache__,
+    run_tests_in_databricks.py
+
+max-line-length = 120
+ignore = F821,W291,W293,E501,F401

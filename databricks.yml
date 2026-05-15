@@ -1,0 +1,94 @@
+bundle:
+  name: rc_da_etl_apac_seanrcc
+
+variables:
+  entra_id_project_group_name:
+    description: Name of the project entra id group, in the form rc-df-{region}-project-...
+    default: RC-DF-APAC-PROJECT-SEANRCC
+  policy_id:
+    description: cluster policy id to use for cluster creation
+  lab_cluster_id:
+    description: cluster id to use when running in lab.
+  cluster_spec:
+    type: complex
+    default: []
+  tags:
+    type: complex
+    default:
+      PROJECT: ${var.entra_id_project_group_name}
+      DOMAIN: APAC
+
+    
+
+include:
+  - resources/*.yml
+  # Be sure to populate resources folder with the pipelines' files if you want to use DAB
+
+presets:
+  tags: ${var.tags}
+
+
+targets:
+
+  # This is the default target, related to personal development within the lab workspace
+  sandbox:
+    # We use 'mode: development' to indicate this is a personal development copy:
+    # - Deployed resources get prefixed with '[dev my_user_name]'
+    # - Any job schedules and triggers are paused by default
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-8652829012340398.18.azuredatabricks.net
+    variables:
+      policy_id: unused
+    cluster_id:   ${var.lab_cluster_id}
+    permissions:
+      - level: CAN_MANAGE
+        user_name: ${workspace.current_user.userName}
+
+  dev:
+    workspace:
+      host: https://adb-8652829012340398.18.azuredatabricks.net
+    presets:
+      trigger_pause_status: PAUSED
+    variables:
+      lab_cluster_id: unused
+      policy_id:
+        lookup:
+          cluster_policy: Dev_Job_Compute_Standard_Policy
+      cluster_spec: 
+        - job_cluster_key: job_cluster
+          new_cluster:
+            spark_version: 15.4.x-scala2.12
+            node_type_id: Standard_DS3_v2
+            policy_id: ${var.policy_id}
+            autoscale:
+                min_workers: 1
+                max_workers: 1
+            custom_tags: ${var.tags}
+    permissions:
+      - level: CAN_RUN
+        group_name: ${var.entra_id_project_group_name}
+  
+  prod:
+    workspace:
+      host: https://adb-3258769798992169.9.azuredatabricks.net
+    variables:
+      lab_cluster_id: unused
+      policy_id:
+        lookup:
+          cluster_policy: Prod_Job_Compute_Standard_Policy
+      cluster_spec:
+        - job_cluster_key: job_cluster
+          new_cluster:
+            spark_version: 15.4.x-scala2.12
+            node_type_id: Standard_DS3_v2
+            policy_id: ${var.policy_id}
+            autoscale:
+                min_workers: 1
+                max_workers: 1
+            custom_tags: ${var.tags}
+
+    permissions:
+      - level: CAN_RUN
+        group_name: ${var.entra_id_project_group_name}

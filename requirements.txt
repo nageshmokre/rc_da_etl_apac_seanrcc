@@ -1,0 +1,23 @@
+# DBR 15.4 LTS libraries
+pyspark==3.5.0
+delta-spark==3.2.0
+ipython==8.15.0
+pyarrow==14.0.1
+pandas==1.5.3
+numpy==1.23.5
+
+# Production code dependencies
+rc-env-config==1.1.1
+paramiko==3.4.0
+rc-data-object-manager==0.2.0
+rc-table-utils==0.5.0
+rc-utils-alerting==1.1.2
+openpyxl==3.1.5
+
+# Test code dependencies
+pytest==7.4.0
+pytest-cov==3.0.0
+python-dotenv==1.0.0
+pytest-spark==0.6.0
+chispa==0.8.3
+testcontainers==4.14.2
